@@ -1,1 +1,45 @@
 
+def build_bad_char_table(pattern):
+    table = {}
+    for i, ch in enumerate(pattern):
+        table[ch] = i
+    return table
+
+
+def boyer_moore_search(text, pattern):
+    n, m = len(text), len(pattern)
+    positions = []
+    if m == 0 or m > n:
+        return positions
+
+    last = build_bad_char_table(pattern)
+    s = 0
+    while s <= n - m:
+        j = m - 1
+        while j >= 0 and pattern[j] == text[s + j]:
+            j -= 1
+        if j < 0:
+            positions.append(s)
+            s += 1
+        else:
+            s += max(1, j - last.get(text[s + j], -1))
+    return positions
+
+
+def run_test(text, pattern):
+    result = boyer_moore_search(text, pattern)
+    print("Text    :", text)
+    print("Pattern :", pattern)
+    print("Pattern found at position(s):", result)
+    if result:
+        print(f"The pattern occurs {len(result)} time(s).")
+    else:
+        print("The pattern does not occur in the text.")
+    print()
+
+
+if __name__ == "__main__":
+    run_test("ACATCG", "ATCG")
+    run_test("GATCGATCGGATCG", "ATCG")
+    run_test("AAAAAA", "AA")
+    run_test("ACGTACGT", "TTT")
